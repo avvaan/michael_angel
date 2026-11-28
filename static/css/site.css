@@ -259,6 +259,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field--wide { grid-column: 1 / -1; }
+.form__grid--nested { gap: 12px; }
 .field label { font-size: 14px; font-weight: 700; }
 .field input, .field textarea, .field select { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
 .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(70,100,126,.15); }

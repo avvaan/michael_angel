@@ -1,8 +1,11 @@
 import uuid
 from decimal import Decimal
 
+from django.core.validators import RegexValidator
 from django.db import models
 from django.urls import reverse
+
+from .us import US_STATES, ZIP_REGEX
 
 
 class Order(models.Model):
@@ -21,10 +24,13 @@ class Order(models.Model):
     last_name = models.CharField("фамилия", max_length=80)
     email = models.EmailField("email")
     phone = models.CharField("телефон", max_length=40)
-    country = models.CharField("страна", max_length=2)
+    country = models.CharField("страна", max_length=2, default="US", editable=False)
+    state = models.CharField("штат", max_length=2, choices=US_STATES)
     city = models.CharField("город", max_length=100)
-    postal_code = models.CharField("индекс", max_length=20)
+    postal_code = models.CharField("ZIP-код", max_length=10,
+                                   validators=[RegexValidator(ZIP_REGEX, "Введите ZIP-код: 12345 или 12345-6789.")])
     address = models.CharField("адрес", max_length=255)
+    address2 = models.CharField("квартира, офис", max_length=100, blank=True)
     comment = models.TextField("комментарий к заказу", blank=True)
 
     currency = models.CharField("валюта", max_length=3)
@@ -51,6 +57,11 @@ class Order(models.Model):
     @property
     def full_name(self):
         return f"{self.first_name} {self.last_name}"
+
+    @property
+    def shipping_address(self):
+        street = self.address + (f", {self.address2}" if self.address2 else "")
+        return f"{street}, {self.city}, {self.state} {self.postal_code}"
 
     @property
     def is_paid(self):

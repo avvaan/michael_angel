@@ -6,7 +6,7 @@
 {% endfor %}
 Итого: {{ order.total|money:order.currency }}
 
-Доставка: {{ order.full_name }}, {{ order.address }}, {{ order.postal_code }} {{ order.city }}, {{ order.country }}
+Доставка: {{ order.full_name }}, {{ order.shipping_address }}
 
 Мы напишем, когда отправим посылку.
 

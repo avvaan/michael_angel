@@ -12,12 +12,13 @@ from .models import Order
 
 CHECKOUT_DATA = {
     "first_name": "Anna", "last_name": "Muster", "email": "anna@example.com", "phone": "+49 151 000",
-    "country": "DE", "city": "Berlin", "postal_code": "10115", "address": "Main str. 1", "agree": "on",
+    "address": "123 Main St", "address2": "Apt 4B", "city": "Brooklyn", "state": "NY", "postal_code": "11201",
+    "agree": "on",
 }
 
 
 @override_settings(STRIPE_SECRET_KEY="sk_test_dummy", STRIPE_WEBHOOK_SECRET="whsec_dummy",
-                   SHOP_ORDER_NOTIFY_EMAIL="owner@example.com", SHOP_CURRENCY="eur")
+                   SHOP_ORDER_NOTIFY_EMAIL="owner@example.com")
 class CheckoutTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -42,7 +43,11 @@ class CheckoutTests(TestCase):
         order = Order.objects.get()
         self.assertEqual(order.total, Decimal("199.00"))
         self.assertEqual(order.stripe_session_id, "cs_test_1")
+        self.assertEqual(order.currency, "usd")
+        self.assertEqual(order.country, "US")
+        self.assertEqual(order.shipping_address, "123 Main St, Apt 4B, Brooklyn, NY 11201")
         params = fake.v1.checkout.sessions.create.call_args.kwargs["params"]
+        self.assertEqual(params["line_items"][0]["price_data"]["currency"], "usd")
         self.assertEqual(params["line_items"][0]["price_data"]["unit_amount"], 9950)
         self.assertEqual(params["line_items"][0]["quantity"], 2)
         self.assertEqual(params["metadata"]["order_id"], str(order.pk))
@@ -53,6 +58,14 @@ class CheckoutTests(TestCase):
         data.pop("agree")
         r = self.client.post(reverse("orders:checkout"), data)
         self.assertEqual(r.status_code, 200)
+        self.assertFalse(Order.objects.exists())
+
+    def test_checkout_rejects_bad_zip_and_missing_state(self):
+        self.fill_cart()
+        r = self.client.post(reverse("orders:checkout"), {**CHECKOUT_DATA, "postal_code": "1234", "state": ""})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("postal_code", r.context["form"].errors)
+        self.assertIn("state", r.context["form"].errors)
         self.assertFalse(Order.objects.exists())
 
     def test_empty_cart_redirects(self):

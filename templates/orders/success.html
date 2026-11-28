@@ -24,7 +24,7 @@
         {% endfor %}
       </ul>
       <p class="summary__row summary__total"><span>Итого</span><span>{{ order.total|money:order.currency }}</span></p>
-      <p class="muted small">Доставка: {{ order.full_name }}, {{ order.address }}, {{ order.postal_code }} {{ order.city }}, {{ order.country }}</p>
+      <p class="muted small">Доставка: {{ order.full_name }}, {{ order.shipping_address }}</p>
     </div>
     <a class="btn btn--ghost" href="{% url 'catalog:list' %}">Вернуться в каталог</a>
   </div>

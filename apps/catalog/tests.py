@@ -55,3 +55,12 @@ class CatalogTests(TestCase):
     def test_pages_render(self):
         for url in [reverse("pages:home"), reverse("pages:about"), reverse("cart:detail")]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+
+class MoneyFilterTests(TestCase):
+    def test_usd_format(self):
+        from .templatetags.shop import money
+        self.assertEqual(money(Decimal("119")), "$119")
+        self.assertEqual(money(Decimal("1234.5")), "$1,234.50")
+        self.assertEqual(money(Decimal("99.99")), "$99.99")
+        self.assertEqual(money(None), "")

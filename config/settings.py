@@ -15,8 +15,6 @@ env = environ.Env(
     DEBUG=(bool, False),
     ALLOWED_HOSTS=(list, []),
     CSRF_TRUSTED_ORIGINS=(list, []),
-    SHOP_CURRENCY=(str, "eur"),
-    SHOP_SHIPPING_COUNTRIES=(list, ["DE", "AT", "FR", "NL", "BE", "IT", "ES", "PL", "CZ", "US", "GB"]),
     SECURE_SSL=(bool, False),
 )
 environ.Env.read_env(BASE_DIR / ".env")
@@ -86,7 +84,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "ru"
-TIME_ZONE = env("TIME_ZONE", default="Europe/Berlin")
+TIME_ZONE = env("TIME_ZONE", default="America/New_York")
 USE_I18N = True
 USE_TZ = True
 
@@ -114,8 +112,9 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
 
 # --- Shop ---------------------------------------------------------------
 SHOP_NAME = env("SHOP_NAME", default="Michael Angel")
-SHOP_CURRENCY = env("SHOP_CURRENCY").lower()
-SHOP_SHIPPING_COUNTRIES = env("SHOP_SHIPPING_COUNTRIES")
+# The shop sells in US dollars and ships within the United States only.
+SHOP_CURRENCY = "usd"
+SHOP_COUNTRY = "US"
 SHOP_ORDER_NOTIFY_EMAIL = env("SHOP_ORDER_NOTIFY_EMAIL", default="")
 
 # --- Stripe ---------------------------------------------------------------

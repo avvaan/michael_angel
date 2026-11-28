@@ -3,7 +3,7 @@
 Покупатель: {{ order.full_name }}
 Email: {{ order.email }}
 Телефон: {{ order.phone }}
-Адрес: {{ order.address }}, {{ order.postal_code }} {{ order.city }}, {{ order.country }}
+Адрес: {{ order.shipping_address }}
 Комментарий: {{ order.comment|default:"—" }}
 
 {% for item in items %}— {{ item.product_name }}{% if item.variant_name %} ({{ item.variant_name }}){% endif %} × {{ item.quantity }} — {{ item.total|money:order.currency }}

@@ -19,12 +19,15 @@
           </div>
         </fieldset>
         <fieldset class="form__group">
-          <legend>Доставка</legend>
+          <legend>Доставка по США</legend>
           <div class="form__grid">
-            {% include "includes/field.html" with field=form.country %}
+            {% include "includes/field.html" with field=form.address wide=True %}
+            {% include "includes/field.html" with field=form.address2 wide=True %}
             {% include "includes/field.html" with field=form.city %}
-            {% include "includes/field.html" with field=form.postal_code %}
-            {% include "includes/field.html" with field=form.address %}
+            <div class="form__grid form__grid--nested">
+              {% include "includes/field.html" with field=form.state %}
+              {% include "includes/field.html" with field=form.postal_code %}
+            </div>
             {% include "includes/field.html" with field=form.comment wide=True %}
           </div>
         </fieldset>
