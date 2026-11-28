@@ -1,0 +1,19 @@
+# /etc/systemd/system/michael_angel.service
+[Unit]
+Description=Michael Angel shop (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=shop
+Group=www-data
+WorkingDirectory=/srv/michael_angel/app
+EnvironmentFile=/srv/michael_angel/app/.env
+RuntimeDirectory=michael_angel
+ExecStart=/srv/michael_angel/venv/bin/gunicorn config.wsgi:application \
+    --bind unix:/run/michael_angel/gunicorn.sock \
+    --workers 3 --timeout 60 \
+    --access-logfile - --error-logfile -
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

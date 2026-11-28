@@ -1,0 +1,87 @@
+import uuid
+from decimal import Decimal
+
+from django.db import models
+from django.urls import reverse
+
+
+class Order(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Ожидает оплаты"
+        PAID = "paid", "Оплачен"
+        SHIPPED = "shipped", "Отправлен"
+        COMPLETED = "completed", "Выполнен"
+        CANCELLED = "cancelled", "Отменён"
+
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    status = models.CharField("статус", max_length=20, choices=Status.choices, default=Status.PENDING,
+                              db_index=True)
+
+    first_name = models.CharField("имя", max_length=80)
+    last_name = models.CharField("фамилия", max_length=80)
+    email = models.EmailField("email")
+    phone = models.CharField("телефон", max_length=40)
+    country = models.CharField("страна", max_length=2)
+    city = models.CharField("город", max_length=100)
+    postal_code = models.CharField("индекс", max_length=20)
+    address = models.CharField("адрес", max_length=255)
+    comment = models.TextField("комментарий к заказу", blank=True)
+
+    currency = models.CharField("валюта", max_length=3)
+    total = models.DecimalField("сумма", max_digits=10, decimal_places=2, default=Decimal("0"))
+
+    stripe_session_id = models.CharField(max_length=255, blank=True, db_index=True)
+    stripe_payment_intent = models.CharField(max_length=255, blank=True)
+    paid_at = models.DateTimeField("оплачен", null=True, blank=True)
+    created_at = models.DateTimeField("создан", auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "заказ"
+        verbose_name_plural = "заказы"
+
+    def __str__(self):
+        return f"Заказ №{self.number}"
+
+    @property
+    def number(self):
+        return f"{self.pk:05d}" if self.pk else "—"
+
+    @property
+    def full_name(self):
+        return f"{self.first_name} {self.last_name}"
+
+    @property
+    def is_paid(self):
+        return self.paid_at is not None
+
+    def get_absolute_url(self):
+        return reverse("orders:success", args=[self.token])
+
+    def recalc_total(self):
+        self.total = sum((i.total for i in self.items.all()), Decimal("0"))
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
+    product = models.ForeignKey("catalog.Product", on_delete=models.SET_NULL, null=True, blank=True,
+                                verbose_name="товар")
+    variant = models.ForeignKey("catalog.ProductVariant", on_delete=models.SET_NULL, null=True, blank=True,
+                                verbose_name="вариант")
+    # Snapshots, so the order stays readable if the product is edited or deleted.
+    product_name = models.CharField("товар", max_length=200)
+    variant_name = models.CharField("вариант", max_length=120, blank=True)
+    price = models.DecimalField("цена", max_digits=10, decimal_places=2)
+    quantity = models.PositiveIntegerField("кол-во")
+
+    class Meta:
+        verbose_name = "позиция"
+        verbose_name_plural = "позиции заказа"
+
+    def __str__(self):
+        return f"{self.product_name} × {self.quantity}"
+
+    @property
+    def total(self):
+        return self.price * self.quantity

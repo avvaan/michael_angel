@@ -1,0 +1,118 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Детское постельное бельё и пледы ручной работы{% endblock %} — Michael Angel</title>
+  <meta name="description" content="{% block meta_description %}{{ site.hero_subtitle }}{% endblock %}">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+
+  <header class="header">
+    <div class="wrap header__row">
+      <button class="icon-btn header__burger" type="button" aria-label="Меню" aria-expanded="false" data-menu-toggle>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <a class="logo" href="{% url 'pages:home' %}" aria-label="Michael Angel — на главную">
+        <svg class="logo__mark" viewBox="0 0 40 28" aria-hidden="true">
+          <path d="M20 22c-3-6-9-9-17-8 3 6 9 9 17 8Zm0 0c3-6 9-9 17-8-3 6-9 9-17 8Z"/>
+          <ellipse cx="20" cy="5" rx="6" ry="2.2"/>
+        </svg>
+        <span class="logo__text">Michael Angel</span>
+      </a>
+
+      <nav class="nav" data-menu>
+        <a href="{% url 'catalog:list' %}" class="nav__link{% if request.resolver_match.url_name == 'list' %} is-active{% endif %}">Весь каталог</a>
+        {% for c in nav_categories %}
+          <a href="{{ c.get_absolute_url }}" class="nav__link{% if category and category.pk == c.pk %} is-active{% endif %}">{{ c.name }}</a>
+        {% endfor %}
+        <a href="{% url 'pages:about' %}" class="nav__link nav__link--muted">О нас</a>
+      </nav>
+
+      <div class="header__tools">
+        <form class="search" action="{% url 'catalog:list' %}" method="get" role="search">
+          <label class="visually-hidden" for="search-q">Поиск по сайту</label>
+          <input id="search-q" type="search" name="q" placeholder="Поиск" value="{{ query|default:'' }}">
+          <button class="icon-btn" type="submit" aria-label="Искать">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+          </button>
+        </form>
+        <a class="icon-btn cart-link" href="{% url 'cart:detail' %}" aria-label="Корзина, товаров: {{ cart_count }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+          <span class="cart-link__count" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="wrap toasts" role="status">
+      {% for m in messages %}<p class="toast toast--{{ m.tags }}">{{ m }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main">{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="wrap footer__grid">
+      <div class="footer__brand">
+        <p class="footer__logo">Michael Angel</p>
+        <p class="muted">Детский текстиль ручной работы: постельное бельё, вязаные пледы, подушки и всё для таинства крещения.</p>
+        {% if site.socials %}
+          <ul class="socials">
+            {% for key, label, url in site.socials %}
+              <li><a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div>
+        <p class="footer__title">Каталог</p>
+        <ul class="footer__list">
+          {% for c in nav_categories %}<li><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></li>{% endfor %}
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer__title">Покупателям</p>
+        <ul class="footer__list">
+          <li><a href="{% url 'pages:about' %}">О нас и контакты</a></li>
+          {% for p in footer_pages %}<li><a href="{{ p.get_absolute_url }}">{{ p.title }}</a></li>{% endfor %}
+        </ul>
+        {% if site.phone or site.email %}
+          <p class="footer__contacts">
+            {% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a><br>{% endif %}
+            {% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="footer__subscribe">
+        <p class="footer__title">Новинки на почту</p>
+        <p class="muted">Раз в месяц — новые коллекции и закрытые предпродажи. Без спама.</p>
+        <form class="subscribe" action="{% url 'pages:subscribe' %}" method="post">
+          {% csrf_token %}
+          <label class="visually-hidden" for="sub-email">Email</label>
+          <input id="sub-email" type="email" name="email" placeholder="Ваш email" required autocomplete="email">
+          <button class="btn btn--small" type="submit">Подписаться</button>
+        </form>
+      </div>
+    </div>
+    <div class="wrap footer__bottom">
+      <span>© {% now "Y" %} Michael Angel</span>
+      <span class="pay-badges" aria-label="Способы оплаты">Visa · Mastercard · Apple Pay · Google Pay</span>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/site.js' %}" defer></script>
+</body>
+</html>

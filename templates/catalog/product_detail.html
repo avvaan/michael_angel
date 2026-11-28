@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load shop %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.description|truncatewords:30 }}{% endblock %}
+{% block content %}
+<section class="section section--first">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Навигация"><a href="{% url 'pages:home' %}">Главная</a> / <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a> / <span>{{ product.name }}</span></nav>
+
+    <div class="pdp">
+      <div class="gallery" data-gallery>
+        <div class="gallery__main">
+          {% with images=product.images.all %}
+            {% if images %}
+              <img src="{{ images.0.image.url }}" alt="{{ images.0.alt|default:product.name }}" data-gallery-main>
+            {% else %}
+              {% include "includes/picture.html" with image=None label=product.name ratio="portrait" %}
+            {% endif %}
+          {% endwith %}
+        </div>
+        {% if product.images.all|length > 1 %}
+          <div class="gallery__thumbs">
+            {% for img in product.images.all %}
+              <button type="button" class="gallery__thumb{% if forloop.first %} is-active{% endif %}" data-src="{{ img.image.url }}" aria-label="Фото {{ forloop.counter }}">
+                <img src="{{ img.image.url }}" alt="" loading="lazy">
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="pdp__info">
+        <p class="card__meta"><span class="dot dot--{{ product.gender }}"></span>{{ product.get_gender_display }}</p>
+        <h1 class="h1 pdp__title">{{ product.name }}</h1>
+        {% if product.short_description %}<p class="lead">{{ product.short_description }}</p>{% endif %}
+
+        <form class="buy" action="{% url 'cart:add' product.pk %}" method="post" data-add-to-cart>
+          {% csrf_token %}
+          <p class="price price--big" data-price>
+            {% if variants %}{{ variants.0.final_price|money }}{% else %}{{ product.price|money }}{% endif %}
+            {% if product.old_price %}<s class="price__old">{{ product.old_price|money }}</s>{% endif %}
+          </p>
+
+          {% if variants %}
+            <fieldset class="variants">
+              <legend>Размер / вариант</legend>
+              {% for v in variants %}
+                <label class="variant">
+                  <input type="radio" name="variant" value="{{ v.pk }}" data-price="{{ v.final_price|money }}" {% if forloop.first %}checked{% endif %} required>
+                  <span>{{ v.name }}</span>
+                </label>
+              {% endfor %}
+            </fieldset>
+          {% endif %}
+
+          {% if product.is_available %}
+            <div class="buy__row">
+              <label class="qty">
+                <span class="visually-hidden">Количество</span>
+                <button type="button" data-qty="-1" aria-label="Меньше">−</button>
+                <input type="number" name="quantity" value="1" min="1" max="20" inputmode="numeric">
+                <button type="button" data-qty="1" aria-label="Больше">+</button>
+              </label>
+              <button class="btn btn--wide" type="submit" data-add-label="Добавить в корзину">Добавить в корзину</button>
+            </div>
+            <p class="buy__done" data-added hidden>Добавлено. <a href="{% url 'cart:detail' %}">Перейти в корзину →</a></p>
+          {% else %}
+            <p class="card__soldout">Нет в наличии. Напишите нам — сошьём под заказ.</p>
+            <a class="btn btn--ghost" href="{% url 'pages:about' %}#contact">Написать нам</a>
+          {% endif %}
+        </form>
+
+        <div class="details">
+          {% if product.description %}
+            <details open><summary>Описание</summary><div class="prose">{{ product.description|linebreaks }}</div></details>
+          {% endif %}
+          {% if product.composition %}
+            <details><summary>Состав и материалы</summary><div class="prose"><p>{{ product.composition }}</p></div></details>
+          {% endif %}
+          {% if product.care %}
+            <details><summary>Уход</summary><div class="prose">{{ product.care|linebreaks }}</div></details>
+          {% endif %}
+          <details><summary>Доставка и оплата</summary><div class="prose"><p>Оплата картой, Apple Pay или Google Pay на защищённой странице Stripe. Отправляем с трек-номером.</p></div></details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related %}
+<section class="section section--tint">
+  <div class="wrap">
+    <div class="section__head"><h2 class="h2">Из этой же категории</h2></div>
+    <div class="grid">{% for product in related %}{% include "includes/product_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

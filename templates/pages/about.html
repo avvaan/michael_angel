@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}О нас и контакты{% endblock %}
+{% block content %}
+<section class="section section--first">
+  <div class="wrap about">
+    <div class="about__text">
+      <h1 class="h1">{{ site.about_title }}</h1>
+      <div class="prose">
+        {% if site.about_text %}{{ site.about_text|linebreaks }}{% else %}
+          <p>Мы — маленькая семейная мастерская. Шьём детское постельное бельё, вяжем пледы и готовим всё для таинства крещения — так, как сделали бы для своих детей.</p>
+          <p>Работаем только с натуральными тканями и пряжей, каждую вещь проверяем вручную и бережно упаковываем.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="about__media">
+      {% if site.about_image %}<img src="{{ site.about_image.url }}" alt="" loading="lazy">{% else %}{% include "includes/picture.html" with image=None label="Мастерская" ratio="portrait" %}{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--tint" id="contact">
+  <div class="wrap contacts">
+    <div>
+      <h2 class="h2">Контакты</h2>
+      <dl class="contact-list">
+        {% if site.phone %}<dt>Телефон</dt><dd><a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a></dd>{% endif %}
+        {% if site.email %}<dt>Email</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd>{% endif %}
+        {% if site.address %}<dt>Где мы</dt><dd>{{ site.address }}</dd>{% endif %}
+        {% if site.working_hours %}<dt>Часы работы</dt><dd>{{ site.working_hours }}</dd>{% endif %}
+      </dl>
+      {% if site.socials %}
+        <ul class="socials socials--big">
+          {% for key, label, url in site.socials %}<li><a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a></li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    <form method="post" class="form">
+      {% csrf_token %}
+      <h2 class="h2">Напишите нам</h2>
+      <p class="muted">Вопрос по размеру, индивидуальный заказ или вышивка имени — ответим в течение дня.</p>
+      {{ form.website }}
+      {% include "includes/field.html" with field=form.name %}
+      {% include "includes/field.html" with field=form.contact %}
+      {% include "includes/field.html" with field=form.message %}
+      <button class="btn" type="submit">Отправить</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

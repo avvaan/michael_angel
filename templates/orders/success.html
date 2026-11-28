@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load shop %}
+{% block title %}Заказ №{{ order.number }}{% endblock %}
+{% block content %}
+<section class="section section--first">
+  <div class="wrap narrow">
+    {% if order.is_paid %}
+      <p class="eyebrow">Оплата прошла</p>
+      <h1 class="h1">Спасибо! Заказ №{{ order.number }} оплачен</h1>
+      <p class="lead">Мы отправили подтверждение на {{ order.email }} и напишем, когда заказ будет в пути.</p>
+    {% elif order.status == "cancelled" %}
+      <h1 class="h1">Заказ №{{ order.number }} отменён</h1>
+      <p class="lead">Если это ошибка — напишите нам, и мы всё поправим.</p>
+    {% else %}
+      <p class="eyebrow">Ожидаем подтверждение оплаты</p>
+      <h1 class="h1">Заказ №{{ order.number }} принят</h1>
+      <p class="lead">Как только Stripe подтвердит оплату, мы пришлём письмо на {{ order.email }}. Обычно это занимает несколько секунд — можно обновить страницу.</p>
+    {% endif %}
+
+    <div class="summary summary--flat">
+      <ul class="summary__lines">
+        {% for item in items %}
+          <li><span>{{ item.product_name }}{% if item.variant_name %} · {{ item.variant_name }}{% endif %} × {{ item.quantity }}</span><span>{{ item.total|money:order.currency }}</span></li>
+        {% endfor %}
+      </ul>
+      <p class="summary__row summary__total"><span>Итого</span><span>{{ order.total|money:order.currency }}</span></p>
+      <p class="muted small">Доставка: {{ order.full_name }}, {{ order.address }}, {{ order.postal_code }} {{ order.city }}, {{ order.country }}</p>
+    </div>
+    <a class="btn btn--ghost" href="{% url 'catalog:list' %}">Вернуться в каталог</a>
+  </div>
+</section>
+{% endblock %}

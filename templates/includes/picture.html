@@ -1,0 +1,7 @@
+{% if image %}
+  <img class="pic pic--{{ ratio|default:'square' }}" src="{{ image.image.url }}" alt="{{ image.alt|default:'' }}" loading="lazy" decoding="async">
+{% else %}
+  <span class="pic pic--{{ ratio|default:'square' }} pic--empty" role="img" aria-label="{{ label }}">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 88c-9-17-27-26-49-23 8 17 27 26 49 23Zm0 0c9-17 27-26 49-23-8 17-27 26-49 23Z"/><ellipse cx="60" cy="30" rx="16" ry="6"/></svg>
+  </span>
+{% endif %}

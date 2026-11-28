@@ -1,0 +1,10 @@
+{% load shop %}Оплачен заказ №{{ order.number }} — {{ order.total|money:order.currency }}
+
+Покупатель: {{ order.full_name }}
+Email: {{ order.email }}
+Телефон: {{ order.phone }}
+Адрес: {{ order.address }}, {{ order.postal_code }} {{ order.city }}, {{ order.country }}
+Комментарий: {{ order.comment|default:"—" }}
+
+{% for item in items %}— {{ item.product_name }}{% if item.variant_name %} ({{ item.variant_name }}){% endif %} × {{ item.quantity }} — {{ item.total|money:order.currency }}
+{% endfor %}

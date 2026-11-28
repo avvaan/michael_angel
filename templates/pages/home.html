@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Детское постельное бельё и пледы ручной работы{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow">Ручная работа · натуральные ткани</p>
+      <h1 class="hero__title">{{ site.hero_title }}</h1>
+      {% if site.hero_subtitle %}<p class="hero__lead">{{ site.hero_subtitle }}</p>{% endif %}
+      <div class="hero__actions">
+        <a class="btn" href="{% url 'catalog:list' %}">Смотреть каталог</a>
+        <a class="link-arrow" href="{% url 'catalog:list' %}?gender=girl">Для девочки</a>
+        <a class="link-arrow" href="{% url 'catalog:list' %}?gender=boy">Для мальчика</a>
+      </div>
+    </div>
+    <div class="hero__media">
+      {% if site.hero_image %}
+        <img src="{{ site.hero_image.url }}" alt="" fetchpriority="high">
+      {% else %}
+        <div class="hero__placeholder" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><path d="M60 88c-9-17-27-26-49-23 8 17 27 26 49 23Zm0 0c9-17 27-26 49-23-8 17-27 26-49 23Z"/><ellipse cx="60" cy="30" rx="16" ry="6"/></svg>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="section">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">Категории</h2>
+    </div>
+    <div class="cats">
+      {% for c in categories %}
+        <a class="cat" href="{{ c.get_absolute_url }}">
+          {% if c.image %}<img class="cat__img" src="{{ c.image.url }}" alt="" loading="lazy">{% else %}<span class="cat__img cat__img--empty cat__img--{{ forloop.counter }}" aria-hidden="true"></span>{% endif %}
+          <span class="cat__name">{{ c.name }}</span>
+          {% if c.description %}<span class="cat__desc">{{ c.description|truncatewords:12 }}</span>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if new_products %}
+<section class="section section--tint">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="h2">Новинки</h2>
+      <a class="link-arrow" href="{% url 'catalog:list' %}">Весь каталог</a>
+    </div>
+    <div class="grid">
+      {% for product in new_products %}{% include "includes/product_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap promises">
+    <div class="promise">
+      <h3 class="promise__title">Шьём под заказ</h3>
+      <p>Каждый комплект кроится и отшивается вручную. Можно попросить свой размер или вышивку имени.</p>
+    </div>
+    <div class="promise">
+      <h3 class="promise__title">Ткани, безопасные для малышей</h3>
+      <p>Хлопок, муслин, сатин и мериносовая пряжа с сертификатами — без резких запахов и красителей.</p>
+    </div>
+    <div class="promise">
+      <h3 class="promise__title">Готово к подарку</h3>
+      <p>Упаковываем в коробку с лентой и открыткой — удобно дарить на выписку и на крестины.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tint">
+  <div class="wrap about-teaser">
+    <div>
+      <h2 class="h2">{{ site.about_title }}</h2>
+      <p class="lead">{{ site.about_text|default:"Мы — маленькая семейная мастерская. Шьём и вяжем то, чем хотели бы укрывать собственных детей."|truncatewords:45 }}</p>
+      <a class="link-arrow" href="{% url 'pages:about' %}">Подробнее о нас</a>
+    </div>
+    <form class="subscribe subscribe--big" action="{% url 'pages:subscribe' %}" method="post">
+      {% csrf_token %}
+      <p class="subscribe__title">Узнавайте о новинках первыми</p>
+      <label class="visually-hidden" for="sub-email-2">Email</label>
+      <input id="sub-email-2" type="email" name="email" placeholder="Ваш email" required autocomplete="email">
+      <button class="btn" type="submit">Подписаться</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
