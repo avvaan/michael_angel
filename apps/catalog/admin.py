@@ -9,8 +9,12 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ["name", "order", "is_active", "product_count"]
     list_editable = ["order", "is_active"]
     prepopulated_fields = {"slug": ["name"]}
+    fieldsets = [
+        (None, {"fields": ["name", "slug", "description", "image", "order", "is_active"]}),
+        ("SEO", {"fields": ["meta_title", "meta_description"]}),
+    ]
 
-    @admin.display(description="товаров")
+    @admin.display(description="products")
     def product_count(self, obj):
         return obj.products.count()
 
@@ -45,8 +49,10 @@ class ProductAdmin(admin.ModelAdmin):
     inlines = [ProductImageInline, ProductVariantInline]
     fieldsets = [
         (None, {"fields": ["name", "slug", "category", "gender"]}),
-        ("Цена и наличие", {"fields": ["price", "old_price", "is_available", "is_active", "is_new"]}),
-        ("Описание", {"fields": ["short_description", "description", "composition", "care"]}),
+        ("Price & availability", {"fields": ["price", "old_price", "is_available", "is_active", "is_new"]}),
+        ("Description", {"fields": ["short_description", "description", "composition", "care"]}),
+        ("SEO", {"fields": ["meta_title", "meta_description"],
+                 "description": "Optional. Blank fields fall back to the product name and short description."}),
     ]
 
     @admin.display(description="")

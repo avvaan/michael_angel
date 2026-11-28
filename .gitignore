@@ -13,3 +13,10 @@ db.sqlite3
 .mcp.json
 .cursor/
 .farol/
+
+# mimi: server-only files
+deploy/.env.prod
+docker-compose.override.yml
+.env.*
+!.env.example
+.impeccable/

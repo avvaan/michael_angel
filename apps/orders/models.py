@@ -10,45 +10,45 @@ from .us import US_STATES, ZIP_REGEX
 
 class Order(models.Model):
     class Status(models.TextChoices):
-        PENDING = "pending", "Ожидает оплаты"
-        PAID = "paid", "Оплачен"
-        SHIPPED = "shipped", "Отправлен"
-        COMPLETED = "completed", "Выполнен"
-        CANCELLED = "cancelled", "Отменён"
+        PENDING = "pending", "Awaiting payment"
+        PAID = "paid", "Paid"
+        SHIPPED = "shipped", "Shipped"
+        COMPLETED = "completed", "Completed"
+        CANCELLED = "cancelled", "Cancelled"
 
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-    status = models.CharField("статус", max_length=20, choices=Status.choices, default=Status.PENDING,
+    status = models.CharField("status", max_length=20, choices=Status.choices, default=Status.PENDING,
                               db_index=True)
 
-    first_name = models.CharField("имя", max_length=80)
-    last_name = models.CharField("фамилия", max_length=80)
+    first_name = models.CharField("first name", max_length=80)
+    last_name = models.CharField("last name", max_length=80)
     email = models.EmailField("email")
-    phone = models.CharField("телефон", max_length=40)
-    country = models.CharField("страна", max_length=2, default="US", editable=False)
-    state = models.CharField("штат", max_length=2, choices=US_STATES)
-    city = models.CharField("город", max_length=100)
-    postal_code = models.CharField("ZIP-код", max_length=10,
-                                   validators=[RegexValidator(ZIP_REGEX, "Введите ZIP-код: 12345 или 12345-6789.")])
-    address = models.CharField("адрес", max_length=255)
-    address2 = models.CharField("квартира, офис", max_length=100, blank=True)
-    comment = models.TextField("комментарий к заказу", blank=True)
+    phone = models.CharField("phone", max_length=40)
+    country = models.CharField("country", max_length=2, default="US", editable=False)
+    state = models.CharField("state", max_length=2, choices=US_STATES)
+    city = models.CharField("city", max_length=100)
+    postal_code = models.CharField("ZIP code", max_length=10,
+                                   validators=[RegexValidator(ZIP_REGEX, "Enter a ZIP code like 12345 or 12345-6789.")])
+    address = models.CharField("street address", max_length=255)
+    address2 = models.CharField("apt, suite, etc.", max_length=100, blank=True)
+    comment = models.TextField("order notes", blank=True)
 
-    currency = models.CharField("валюта", max_length=3)
-    total = models.DecimalField("сумма", max_digits=10, decimal_places=2, default=Decimal("0"))
+    currency = models.CharField("currency", max_length=3)
+    total = models.DecimalField("total", max_digits=10, decimal_places=2, default=Decimal("0"))
 
     stripe_session_id = models.CharField(max_length=255, blank=True, db_index=True)
     stripe_payment_intent = models.CharField(max_length=255, blank=True)
-    paid_at = models.DateTimeField("оплачен", null=True, blank=True)
-    created_at = models.DateTimeField("создан", auto_now_add=True)
+    paid_at = models.DateTimeField("paid at", null=True, blank=True)
+    created_at = models.DateTimeField("created", auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "заказ"
-        verbose_name_plural = "заказы"
+        verbose_name = "order"
+        verbose_name_plural = "orders"
 
     def __str__(self):
-        return f"Заказ №{self.number}"
+        return f"Order #{self.number}"
 
     @property
     def number(self):
@@ -77,21 +77,21 @@ class Order(models.Model):
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
     product = models.ForeignKey("catalog.Product", on_delete=models.SET_NULL, null=True, blank=True,
-                                verbose_name="товар")
+                                verbose_name="product")
     variant = models.ForeignKey("catalog.ProductVariant", on_delete=models.SET_NULL, null=True, blank=True,
-                                verbose_name="вариант")
+                                verbose_name="variant")
     # Snapshots, so the order stays readable if the product is edited or deleted.
-    product_name = models.CharField("товар", max_length=200)
-    variant_name = models.CharField("вариант", max_length=120, blank=True)
-    price = models.DecimalField("цена", max_digits=10, decimal_places=2)
-    quantity = models.PositiveIntegerField("кол-во")
+    product_name = models.CharField("product", max_length=200)
+    variant_name = models.CharField("variant", max_length=120, blank=True)
+    price = models.DecimalField("price", max_digits=10, decimal_places=2)
+    quantity = models.PositiveIntegerField("qty")
 
     class Meta:
-        verbose_name = "позиция"
-        verbose_name_plural = "позиции заказа"
+        verbose_name = "item"
+        verbose_name_plural = "order items"
 
     def __str__(self):
-        return f"{self.product_name} × {self.quantity}"
+        return f"{self.product_name} x {self.quantity}"
 
     @property
     def total(self):

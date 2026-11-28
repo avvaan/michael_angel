@@ -1,14 +1,13 @@
 {% extends "base.html" %}
-{% block title %}{% if query %}Поиск: {{ query }}{% elif category %}{{ category.name }}{% else %}Каталог{% endif %}{% endblock %}
 {% block content %}
 <section class="section section--first">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Навигация"><a href="{% url 'pages:home' %}">Главная</a> / {% if category %}<a href="{% url 'catalog:list' %}">Каталог</a> / <span>{{ category.name }}</span>{% else %}<span>Каталог</span>{% endif %}</nav>
-    <h1 class="h1">{% if query %}Поиск: «{{ query }}»{% elif category %}{{ category.name }}{% else %}Каталог{% endif %}</h1>
+    <nav class="crumbs" aria-label="Breadcrumbs"><a href="{% url 'pages:home' %}">Home</a> / {% if category %}<a href="{% url 'catalog:list' %}">Shop</a> / <span>{{ category.name }}</span>{% else %}<span>Shop</span>{% endif %}</nav>
+    <h1 class="h1">{% if query %}Search results for “{{ query }}”{% elif category %}{{ category.name }}{% else %}Shop all{% endif %}</h1>
     {% if category.description %}<p class="lead">{{ category.description }}</p>{% endif %}
 
     <div class="chips" role="list">
-      <a role="listitem" class="chip{% if not category %} is-active{% endif %}" href="{% url 'catalog:list' %}{% if query %}?q={{ query|urlencode }}{% endif %}">Все категории</a>
+      <a role="listitem" class="chip{% if not category %} is-active{% endif %}" href="{% url 'catalog:list' %}{% if query %}?q={{ query|urlencode }}{% endif %}">All categories</a>
       {% for c in nav_categories %}
         <a role="listitem" class="chip{% if category.pk == c.pk %} is-active{% endif %}" href="{{ c.get_absolute_url }}{% if query %}?q={{ query|urlencode }}{% endif %}">{{ c.name }}</a>
       {% endfor %}
@@ -17,7 +16,7 @@
     <form class="filters" method="get" data-autosubmit>
       {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
       <fieldset class="segmented">
-        <legend class="visually-hidden">Для кого</legend>
+        <legend class="visually-hidden">Who it's for</legend>
         {% for value, label in gender_options %}
           <label class="segmented__item">
             <input type="radio" name="gender" value="{{ value }}" {% if gender == value %}checked{% endif %}>
@@ -26,15 +25,15 @@
         {% endfor %}
       </fieldset>
       <label class="sort">
-        <span class="muted">Сортировка</span>
+        <span class="muted">Sort by</span>
         <select name="sort">
           {% for value, label in sort_options %}<option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
         </select>
       </label>
-      <noscript><button class="btn btn--small" type="submit">Применить</button></noscript>
+      <noscript><button class="btn btn--small" type="submit">Apply</button></noscript>
     </form>
 
-    <p class="muted result-count">Найдено товаров: {{ page.paginator.count }}</p>
+    <p class="muted result-count">{{ page.paginator.count }} product{{ page.paginator.count|pluralize }}</p>
 
     {% if products %}
       <div class="grid">
@@ -43,9 +42,9 @@
       {% include "includes/pagination.html" %}
     {% else %}
       <div class="empty">
-        <p class="h3">Ничего не нашлось</p>
-        <p class="muted">Попробуйте другой запрос или сбросьте фильтры.</p>
-        <a class="btn btn--ghost" href="{% url 'catalog:list' %}">Сбросить фильтры</a>
+        <p class="h3">Nothing found</p>
+        <p class="muted">Try a different search or clear the filters.</p>
+        <a class="btn btn--ghost" href="{% url 'catalog:list' %}">Clear filters</a>
       </div>
     {% endif %}
   </div>

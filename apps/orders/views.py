@@ -22,7 +22,7 @@ def checkout(request):
     cart = Cart(request)
     lines = cart.lines
     if not lines:
-        messages.info(request, "Корзина пуста.")
+        messages.info(request, "Your cart is empty.")
         return redirect("cart:detail")
 
     form = CheckoutForm(request.POST or None)
@@ -46,11 +46,11 @@ def checkout(request):
             return redirect(payments.create_checkout_session(order, request))
         except payments.PaymentsNotConfigured:
             log.error("Stripe is not configured; order %s left pending", order.pk)
-            messages.error(request, "Онлайн-оплата временно недоступна. Мы сохранили заказ и свяжемся с вами.")
+            messages.error(request, "Online payment is temporarily unavailable. We saved your order and will contact you.")
             return redirect(order)
         except stripe.StripeError:
             log.exception("Stripe error for order %s", order.pk)
-            messages.error(request, "Не удалось перейти к оплате. Попробуйте ещё раз через минуту.")
+            messages.error(request, "We could not open the payment page. Please try again in a minute.")
 
     return render(request, "orders/checkout.html", {"form": form, "lines": lines, "cart": cart})
 
@@ -66,7 +66,7 @@ def order_success(request, token):
 
 def order_cancelled(request, token):
     get_object_or_404(Order, token=token)
-    messages.info(request, "Оплата отменена. Товары остались в корзине — можно попробовать ещё раз.")
+    messages.info(request, "Payment was cancelled. Your items are still in the cart whenever you are ready.")
     return redirect("cart:detail")
 
 

@@ -41,7 +41,7 @@ def create_checkout_session(order: Order, request) -> str:
                 "currency": order.currency,
                 "unit_amount": to_minor_units(item.price),
                 "product_data": {
-                    "name": item.product_name + (f" — {item.variant_name}" if item.variant_name else ""),
+                    "name": item.product_name + (f" - {item.variant_name}" if item.variant_name else ""),
                 },
             },
         }
@@ -57,7 +57,7 @@ def create_checkout_session(order: Order, request) -> str:
         "metadata": {"order_id": str(order.pk), "order_token": str(order.token)},
         "success_url": success_url + "?session_id={CHECKOUT_SESSION_ID}",
         "cancel_url": cancel_url,
-        "locale": "auto",
+        "locale": "en",
     })
     order.stripe_session_id = session.id
     order.save(update_fields=["stripe_session_id", "updated_at"])

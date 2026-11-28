@@ -1,0 +1,17 @@
+# Secrets: env files are passed to containers at run time, never baked in.
+**/.env
+**/.env.*
+# Local development and generated files
+.git
+.venv/
+**/__pycache__/
+**/*.pyc
+db.sqlite3
+staticfiles/
+media/
+backups/
+.DS_Store
+.claude/
+.cursor/
+.farol/
+.mcp.json

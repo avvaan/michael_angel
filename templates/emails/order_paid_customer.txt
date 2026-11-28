@@ -1,14 +1,14 @@
-{% load shop %}Здравствуйте, {{ order.first_name }}!
+{% load shop %}Hi {{ order.first_name }},
 
-Спасибо за заказ в {{ shop_name }}. Оплата заказа №{{ order.number }} получена.
+Thank you for shopping with {{ shop_name }}! We have received your payment for order #{{ order.number }}.
 
-{% for item in items %}— {{ item.product_name }}{% if item.variant_name %} ({{ item.variant_name }}){% endif %} × {{ item.quantity }} — {{ item.total|money:order.currency }}
+{% for item in items %}- {{ item.product_name }}{% if item.variant_name %} ({{ item.variant_name }}){% endif %} x {{ item.quantity }}: {{ item.total|money }}
 {% endfor %}
-Итого: {{ order.total|money:order.currency }}
+Total: {{ order.total|money }}
 
-Доставка: {{ order.full_name }}, {{ order.shipping_address }}
+Shipping to: {{ order.full_name }}, {{ order.shipping_address }}
 
-Мы напишем, когда отправим посылку.
+We will email you again with tracking as soon as your order ships.
 
-С любовью,
+With love,
 {{ shop_name }}

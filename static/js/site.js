@@ -1,4 +1,4 @@
-// Michael Angel — small progressive enhancements. Everything works without JS too.
+// Milangel: small progressive enhancements. Everything works without JS too.
 (() => {
   // Mobile menu
   const toggle = document.querySelector("[data-menu-toggle]");

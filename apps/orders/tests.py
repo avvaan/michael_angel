@@ -116,7 +116,7 @@ class CheckoutTests(TestCase):
             id="cs_test_1", payment_status="paid", payment_intent="pi_9")
         with mock.patch("apps.orders.payments.stripe.StripeClient", return_value=fake):
             r = self.client.get(order.get_absolute_url() + "?session_id=cs_test_1")
-        self.assertContains(r, "оплачен")
+        self.assertContains(r, "is paid")
         self.assertEqual(self.client.get(reverse("cart:detail")).context["cart_count"], 0)
 
     @override_settings(STRIPE_SECRET_KEY="")

@@ -4,7 +4,7 @@ from .models import ContactMessage
 
 
 class SubscribeForm(forms.Form):
-    email = forms.EmailField(widget=forms.EmailInput(attrs={"placeholder": "Ваш email", "autocomplete": "email"}))
+    email = forms.EmailField(widget=forms.EmailInput(attrs={"placeholder": "Your email", "autocomplete": "email"}))
 
 
 class ContactForm(forms.ModelForm):

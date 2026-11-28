@@ -1,16 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Детское постельное бельё и пледы ручной работы{% endblock %}
 {% block content %}
 <section class="hero">
   <div class="wrap hero__grid">
     <div class="hero__text">
-      <p class="eyebrow">Ручная работа · натуральные ткани</p>
+      <p class="eyebrow">Handmade · natural fabrics</p>
       <h1 class="hero__title">{{ site.hero_title }}</h1>
       {% if site.hero_subtitle %}<p class="hero__lead">{{ site.hero_subtitle }}</p>{% endif %}
       <div class="hero__actions">
-        <a class="btn" href="{% url 'catalog:list' %}">Смотреть каталог</a>
-        <a class="link-arrow" href="{% url 'catalog:list' %}?gender=girl">Для девочки</a>
-        <a class="link-arrow" href="{% url 'catalog:list' %}?gender=boy">Для мальчика</a>
+        <a class="btn" href="{% url 'catalog:list' %}">Shop the collection</a>
+        <a class="link-arrow" href="{% url 'catalog:list' %}?gender=girl">For girls</a>
+        <a class="link-arrow" href="{% url 'catalog:list' %}?gender=boy">For boys</a>
       </div>
     </div>
     <div class="hero__media">
@@ -29,7 +28,7 @@
 <section class="section">
   <div class="wrap">
     <div class="section__head">
-      <h2 class="h2">Категории</h2>
+      <h2 class="h2">Shop by category</h2>
     </div>
     <div class="cats">
       {% for c in categories %}
@@ -48,8 +47,8 @@
 <section class="section section--tint">
   <div class="wrap">
     <div class="section__head">
-      <h2 class="h2">Новинки</h2>
-      <a class="link-arrow" href="{% url 'catalog:list' %}">Весь каталог</a>
+      <h2 class="h2">New arrivals</h2>
+      <a class="link-arrow" href="{% url 'catalog:list' %}">Shop all</a>
     </div>
     <div class="grid">
       {% for product in new_products %}{% include "includes/product_card.html" %}{% endfor %}
@@ -61,16 +60,16 @@
 <section class="section">
   <div class="wrap promises">
     <div class="promise">
-      <h3 class="promise__title">Шьём под заказ</h3>
-      <p>Каждый комплект кроится и отшивается вручную. Можно попросить свой размер или вышивку имени.</p>
+      <h3 class="promise__title">Sewn to order</h3>
+      <p>Every set is cut and sewn by hand. Ask for a custom size or have your baby's name embroidered.</p>
     </div>
     <div class="promise">
-      <h3 class="promise__title">Ткани, безопасные для малышей</h3>
-      <p>Хлопок, муслин, сатин и мериносовая пряжа с сертификатами — без резких запахов и красителей.</p>
+      <h3 class="promise__title">Gentle on baby's skin</h3>
+      <p>Certified cotton, muslin, sateen and merino yarn, free of harsh dyes and chemical smells.</p>
     </div>
     <div class="promise">
-      <h3 class="promise__title">Готово к подарку</h3>
-      <p>Упаковываем в коробку с лентой и открыткой — удобно дарить на выписку и на крестины.</p>
+      <h3 class="promise__title">Ready to gift</h3>
+      <p>Each order comes in a ribboned box with a card, perfect for a baby shower or a christening.</p>
     </div>
   </div>
 </section>
@@ -79,15 +78,15 @@
   <div class="wrap about-teaser">
     <div>
       <h2 class="h2">{{ site.about_title }}</h2>
-      <p class="lead">{{ site.about_text|default:"Мы — маленькая семейная мастерская. Шьём и вяжем то, чем хотели бы укрывать собственных детей."|truncatewords:45 }}</p>
-      <a class="link-arrow" href="{% url 'pages:about' %}">Подробнее о нас</a>
+      <p class="lead">{{ site.about_text|default:"We are a small family workshop. We sew and knit the things we would want to wrap our own children in."|truncatewords:45 }}</p>
+      <a class="link-arrow" href="{% url 'pages:about' %}">Our story</a>
     </div>
     <form class="subscribe subscribe--big" action="{% url 'pages:subscribe' %}" method="post">
       {% csrf_token %}
-      <p class="subscribe__title">Узнавайте о новинках первыми</p>
+      <p class="subscribe__title">Be the first to see new arrivals</p>
       <label class="visually-hidden" for="sub-email-2">Email</label>
-      <input id="sub-email-2" type="email" name="email" placeholder="Ваш email" required autocomplete="email">
-      <button class="btn" type="submit">Подписаться</button>
+      <input id="sub-email-2" type="email" name="email" placeholder="Your email" required autocomplete="email">
+      <button class="btn" type="submit">Subscribe</button>
     </form>
   </div>
 </section>

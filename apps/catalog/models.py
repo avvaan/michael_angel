@@ -28,18 +28,24 @@ def unique_slug(instance, value, max_length=200):
 
 
 class Category(models.Model):
-    name = models.CharField("название", max_length=120)
-    slug = models.SlugField("адрес (slug)", max_length=140, unique=True, blank=True,
-                            help_text="Заполнится автоматически, если оставить пустым.")
-    description = models.TextField("описание", blank=True)
-    image = models.ImageField("обложка", upload_to="categories/", blank=True)
-    order = models.PositiveIntegerField("порядок", default=0)
-    is_active = models.BooleanField("показывать", default=True)
+    name = models.CharField("name", max_length=120)
+    slug = models.SlugField("URL slug", max_length=140, unique=True, blank=True,
+                            help_text="Filled in automatically if left blank.")
+    description = models.TextField("description", blank=True)
+    image = models.ImageField("cover image", upload_to="categories/", blank=True)
+    order = models.PositiveIntegerField("sort order", default=0)
+    is_active = models.BooleanField("visible", default=True)
+    meta_title = models.CharField("SEO title", max_length=70, blank=True,
+                                  help_text="Shown in Google results and the browser tab. Up to ~60 characters. "
+                                            "Leave blank to use the name.")
+    meta_description = models.CharField("SEO description", max_length=170, blank=True,
+                                        help_text="Snippet under the title in Google. 120–160 characters.")
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["order", "name"]
-        verbose_name = "категория"
-        verbose_name_plural = "категории"
+        verbose_name = "category"
+        verbose_name_plural = "categories"
 
     def __str__(self):
         return self.name
@@ -60,36 +66,41 @@ class ProductQuerySet(models.QuerySet):
 
 class Product(models.Model):
     class Gender(models.TextChoices):
-        BOY = "boy", "Для мальчика"
-        GIRL = "girl", "Для девочки"
-        UNISEX = "unisex", "Универсальный"
+        BOY = "boy", "For boys"
+        GIRL = "girl", "For girls"
+        UNISEX = "unisex", "Unisex"
 
-    category = models.ForeignKey(Category, verbose_name="категория", on_delete=models.PROTECT,
+    category = models.ForeignKey(Category, verbose_name="category", on_delete=models.PROTECT,
                                  related_name="products")
-    name = models.CharField("название", max_length=200)
-    slug = models.SlugField("адрес (slug)", max_length=220, unique=True, blank=True,
-                            help_text="Заполнится автоматически, если оставить пустым.")
-    gender = models.CharField("для кого", max_length=10, choices=Gender.choices, default=Gender.UNISEX)
-    short_description = models.CharField("коротко", max_length=255, blank=True)
-    description = models.TextField("описание", blank=True)
-    composition = models.CharField("состав / материал", max_length=255, blank=True)
-    care = models.TextField("уход", blank=True)
-    price = models.DecimalField("цена", max_digits=10, decimal_places=2,
-                                help_text="Базовая цена. У варианта можно указать свою.")
-    old_price = models.DecimalField("старая цена", max_digits=10, decimal_places=2, null=True, blank=True,
-                                    help_text="Если заполнена — показывается зачёркнутой.")
-    is_active = models.BooleanField("показывать", default=True)
-    is_available = models.BooleanField("в наличии", default=True)
-    is_new = models.BooleanField("новинка", default=False)
-    created_at = models.DateTimeField("создан", auto_now_add=True)
+    name = models.CharField("name", max_length=200)
+    slug = models.SlugField("URL slug", max_length=220, unique=True, blank=True,
+                            help_text="Filled in automatically if left blank.")
+    gender = models.CharField("for", max_length=10, choices=Gender.choices, default=Gender.UNISEX)
+    short_description = models.CharField("short description", max_length=255, blank=True)
+    description = models.TextField("description", blank=True)
+    composition = models.CharField("materials", max_length=255, blank=True)
+    care = models.TextField("care instructions", blank=True)
+    price = models.DecimalField("price, $", max_digits=10, decimal_places=2,
+                                help_text="Base price. A variant can override it.")
+    old_price = models.DecimalField("compare-at price, $", max_digits=10, decimal_places=2, null=True, blank=True,
+                                    help_text="Shown crossed out when set.")
+    is_active = models.BooleanField("visible", default=True)
+    is_available = models.BooleanField("in stock", default=True)
+    is_new = models.BooleanField("new arrival", default=False)
+    meta_title = models.CharField("SEO title", max_length=70, blank=True,
+                                  help_text="Shown in Google results and the browser tab. Up to ~60 characters. "
+                                            "Leave blank to use the name.")
+    meta_description = models.CharField("SEO description", max_length=170, blank=True,
+                                        help_text="Snippet under the title in Google. 120–160 characters.")
+    created_at = models.DateTimeField("created", auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     objects = ProductQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "товар"
-        verbose_name_plural = "товары"
+        verbose_name = "product"
+        verbose_name_plural = "products"
         indexes = [models.Index(fields=["is_active", "price"])]
 
     def __str__(self):
@@ -130,34 +141,34 @@ class Product(models.Model):
 
 class ProductImage(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
-    image = models.ImageField("фото", upload_to="products/%Y/%m/")
-    alt = models.CharField("подпись", max_length=200, blank=True)
-    order = models.PositiveIntegerField("порядок", default=0)
+    image = models.ImageField("photo", upload_to="products/%Y/%m/")
+    alt = models.CharField("alt text", max_length=200, blank=True)
+    order = models.PositiveIntegerField("sort order", default=0)
 
     class Meta:
         ordering = ["order", "id"]
-        verbose_name = "фото"
-        verbose_name_plural = "фото"
+        verbose_name = "photo"
+        verbose_name_plural = "photos"
 
     def __str__(self):
-        return self.alt or f"Фото {self.product}"
+        return self.alt or f"Photo of {self.product}"
 
 
 class ProductVariant(models.Model):
     """A purchasable option of a product: size, colour, set composition…"""
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
-    name = models.CharField("вариант", max_length=120, help_text="Например: «100×140 см» или «Голубой, 1,5-спальный».")
-    sku = models.CharField("артикул", max_length=60, blank=True)
-    price = models.DecimalField("цена", max_digits=10, decimal_places=2, null=True, blank=True,
-                                help_text="Пусто — используется цена товара.")
-    is_active = models.BooleanField("доступен", default=True)
-    order = models.PositiveIntegerField("порядок", default=0)
+    name = models.CharField("option", max_length=120, help_text="For example: “Crib 28×52 in” or “Blue, Twin”.")
+    sku = models.CharField("SKU", max_length=60, blank=True)
+    price = models.DecimalField("price, $", max_digits=10, decimal_places=2, null=True, blank=True,
+                                help_text="Leave blank to use the product price.")
+    is_active = models.BooleanField("available", default=True)
+    order = models.PositiveIntegerField("sort order", default=0)
 
     class Meta:
         ordering = ["order", "id"]
-        verbose_name = "вариант (размер / параметры)"
-        verbose_name_plural = "варианты (размеры / параметры)"
+        verbose_name = "variant (size / option)"
+        verbose_name_plural = "variants (sizes / options)"
 
     def __str__(self):
         return f"{self.product.name} — {self.name}"

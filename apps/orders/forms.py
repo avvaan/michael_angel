@@ -4,14 +4,14 @@ from .models import Order
 
 
 class CheckoutForm(forms.ModelForm):
-    agree = forms.BooleanField(label="Согласен(на) с условиями доставки, возврата и обработкой персональных данных")
+    agree = forms.BooleanField(label="I agree to the shipping and returns policy and the privacy policy")
 
     class Meta:
         model = Order
         fields = ["first_name", "last_name", "email", "phone", "address", "address2", "city", "state",
                   "postal_code", "comment"]
         widgets = {
-            "comment": forms.Textarea(attrs={"rows": 3, "placeholder": "Например, удобное время доставки"}),
+            "comment": forms.Textarea(attrs={"rows": 3, "placeholder": "Anything we should know? Gift note, embroidery name…"}),
             "email": forms.EmailInput(attrs={"autocomplete": "email"}),
             "phone": forms.TextInput(attrs={"autocomplete": "tel", "inputmode": "tel",
                                             "placeholder": "(555) 123-4567"}),
@@ -27,5 +27,5 @@ class CheckoutForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["state"].choices = [("", "Выберите штат")] + list(self.fields["state"].choices)[1:]
+        self.fields["state"].choices = [("", "Select a state")] + list(self.fields["state"].choices)[1:]
         self.fields["postal_code"].widget.attrs["maxlength"] = 10

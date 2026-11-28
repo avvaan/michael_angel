@@ -1,0 +1,63 @@
+# Home server (mimi): the shop, its Postgres and a Cloudflare Tunnel to milangel.us.
+# Setup, updates, backups: README.md, section "Хостинг на mimi".
+#
+# Every setting and secret is in deploy/.env.prod (git-ignored; the list of names is
+# deploy/env.prod.example). Nothing is published on the host: the tunnel reaches
+# web:8000 inside this compose network.
+name: milangel
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: deploy/.env.prod
+    environment:
+      MIGRATE_ON_START: "1"
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "deploy/healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    # Optional: uncomment to open the site from mimi itself (8020 and 8040 are taken).
+    # ports:
+    #   - "127.0.0.1:8050:8000"
+    logging: *logging
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    env_file: deploy/.env.prod
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging: *logging
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://web:8000 run
+    env_file: deploy/.env.prod
+    depends_on:
+      web:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  pgdata:
+  media:

@@ -1,4 +1,4 @@
-"""Django settings for the Michael Angel shop.
+"""Django settings for the Milangel shop.
 
 All environment-specific values come from environment variables (or a local
 `.env` file). See `.env.example` for the full list.
@@ -16,6 +16,7 @@ env = environ.Env(
     ALLOWED_HOSTS=(list, []),
     CSRF_TRUSTED_ORIGINS=(list, []),
     SECURE_SSL=(bool, False),
+    SERVE_MEDIA=(bool, False),
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
@@ -32,6 +33,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "django.contrib.sitemaps",
     "apps.catalog",
     "apps.cart",
     "apps.orders",
@@ -40,6 +42,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "apps.pages.middleware.CanonicalHostMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -83,7 +86,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "ru"
+LANGUAGE_CODE = "en-us"
 TIME_ZONE = env("TIME_ZONE", default="America/New_York")
 USE_I18N = True
 USE_TZ = True
@@ -104,6 +107,7 @@ STORAGES = {
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = env.path("MEDIA_ROOT", default=BASE_DIR / "media")
+SERVE_MEDIA = env("SERVE_MEDIA")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -111,7 +115,9 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
 
 # --- Shop ---------------------------------------------------------------
-SHOP_NAME = env("SHOP_NAME", default="Michael Angel")
+SHOP_NAME = env("SHOP_NAME", default="Milangel")
+# Public address of the site, used for canonical URLs, sitemap, Open Graph and structured data.
+SITE_URL = env("SITE_URL", default="https://milangel.us").rstrip("/")
 # The shop sells in US dollars and ships within the United States only.
 SHOP_CURRENCY = "usd"
 SHOP_COUNTRY = "US"

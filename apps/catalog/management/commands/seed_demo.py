@@ -12,46 +12,51 @@ from apps.catalog.models import Category, Product, ProductVariant
 from apps.pages.models import Page, SiteSettings
 
 CATALOG = [
-    ("Комплекты постельного белья", "Хлопок, сатин и муслин. Для кроватки и подростковой кровати.", [
-        ("Комплект «Облачко» из муслина", "boy", "89.00", True, "Муслин 100% хлопок, 4 слоя",
-         [("60×120 (кроватка)", None), ("70×140 (кроватка)", "95.00"), ("1-спальный", "119.00")]),
-        ("Комплект «Ромашки» из сатина", "girl", "99.00", True, "Сатин 100% хлопок",
-         [("60×120 (кроватка)", None), ("70×140 (кроватка)", "105.00")]),
-        ("Комплект «Звёздная ночь» с бортиками", "unisex", "149.00", False, "Поплин, наполнитель холлофайбер",
-         [("Кроватка 120×60", None), ("Кроватка 140×70", "159.00")]),
-        ("Комплект «Лисички» для подростка", "boy", "79.00", False, "Перкаль 100% хлопок", [("1,5-спальный", None)]),
+    ("Crib Bedding Sets", "Cotton, sateen and muslin bedding for cribs and big-kid beds.", [
+        ("Cloud Muslin Crib Bedding Set", "boy", "89.00", True, "4-layer cotton muslin",
+         [("Standard crib 28×52 in", None), ("Mini crib 24×38 in", "79.00"), ("Twin", "119.00")]),
+        ("Daisy Sateen Crib Bedding Set", "girl", "99.00", True, "100% cotton sateen",
+         [("Standard crib 28×52 in", None), ("Mini crib 24×38 in", "89.00")]),
+        ("Starry Night Crib Set with Bumper", "unisex", "149.00", False, "Cotton poplin, hypoallergenic fill",
+         [("Standard crib 28×52 in", None), ("Mini crib 24×38 in", "139.00")]),
+        ("Little Foxes Twin Bedding Set", "boy", "79.00", False, "100% cotton percale", [("Twin", None)]),
     ]),
-    ("Одеяла вязанные", "Пледы из мериноса и хлопка — в коляску, на выписку и в кроватку.", [
-        ("Плед «Косы» из мериноса", "unisex", "119.00", True, "Меринос 100%",
-         [("80×100", None), ("100×120", "139.00")]),
-        ("Плед «Пудра» с помпонами", "girl", "109.00", False, "Хлопок 60%, акрил 40%", [("80×100", None)]),
-        ("Плед «Небо» крупной вязки", "boy", "129.00", True, "Шерсть мериноса, крупная вязка", []),
+    ("Knitted Baby Blankets", "Merino and cotton blankets for the stroller, the hospital ride home and the crib.", [
+        ("Cable Knit Merino Baby Blanket", "unisex", "119.00", True, "100% merino wool",
+         [("30×40 in", None), ("40×48 in", "139.00")]),
+        ("Blush Pom-Pom Baby Blanket", "girl", "109.00", False, "60% cotton, 40% acrylic", [("30×40 in", None)]),
+        ("Sky Chunky Knit Baby Blanket", "boy", "129.00", True, "Chunky merino wool", []),
     ]),
-    ("Все для таинства крещения", "Крестильные наборы, полотенца-уголки и рубашки.", [
-        ("Крестильный набор «Ангел» для мальчика", "boy", "139.00", True, "Хлопок, кружево, вышивка",
-         [("0–3 мес", None), ("3–6 мес", None), ("6–12 мес", "149.00")]),
-        ("Крестильное платье «Лилия»", "girl", "159.00", False, "Батист, хлопковое кружево",
-         [("0–6 мес", None), ("6–12 мес", None)]),
-        ("Крыжма с вышивкой имени", "unisex", "69.00", False, "Махра 100% хлопок, вышивка", []),
+    ("Baptism & Christening", "Christening outfits, hooded towels and keepsakes.", [
+        ("Angel Christening Outfit for Boys", "boy", "139.00", True, "Cotton, lace, hand embroidery",
+         [("0–3 months", None), ("3–6 months", None), ("6–12 months", "149.00")]),
+        ("Lily Christening Gown", "girl", "159.00", False, "Cotton batiste, cotton lace",
+         [("0–6 months", None), ("6–12 months", None)]),
+        ("Personalized Christening Towel", "unisex", "69.00", False, "100% cotton terry, name embroidery", []),
     ]),
-    ("Подушки для дома", "Декоративные подушки и подушки для сна.", [
-        ("Подушка «Облако»", "unisex", "39.00", True, "Хлопок, холлофайбер", []),
-        ("Подушка-звезда", "girl", "35.00", False, "Велюр", [("Розовая", None), ("Пудровая", None)]),
-        ("Подушка «Мишка» для сна", "boy", "45.00", False, "Сатин, бамбуковое волокно", []),
+    ("Pillows", "Decorative pillows for the nursery and pillows for sleep.", [
+        ("Cloud Nursery Pillow", "unisex", "39.00", True, "Cotton, hypoallergenic fill", []),
+        ("Star Pillow", "girl", "35.00", False, "Velour", [("Pink", None), ("Dusty rose", None)]),
+        ("Teddy Bear Toddler Pillow", "boy", "45.00", False, "Sateen, bamboo fiber fill", []),
     ]),
 ]
 
 PAGES = [
-    ("Доставка и оплата", "delivery",
-     "Оплата онлайн картой Visa / Mastercard, Apple Pay или Google Pay через Stripe.\n\n"
-     "Доставляем только по США (USPS / UPS) с трек-номером. Срок изготовления изделий под заказ — 5–10 рабочих дней."),
-    ("Обмен и возврат", "returns",
-     "Вы можете вернуть товар надлежащего качества в течение 14 дней с момента получения. "
-     "Изделия, сшитые по индивидуальным меркам или с вышивкой имени, возврату не подлежат."),
-    ("Политика конфиденциальности", "privacy",
-     "Мы используем ваши данные только для выполнения заказа и связи с вами. Данные карты обрабатывает Stripe — "
-     "мы их не видим и не храним."),
+    ("Shipping & Payment", "shipping",
+     "We accept Visa, Mastercard, American Express, Apple Pay and Google Pay through Stripe.\n\n"
+     "We ship to all 50 states via USPS or UPS with tracking. Made-to-order items ship in 5–10 business days."),
+    ("Returns & Exchanges", "returns",
+     "You can return unused items in their original condition within 14 days of delivery. "
+     "Personalized items and custom sizes are made just for you and cannot be returned."),
+    ("Privacy Policy", "privacy",
+     "We use your information only to fulfil your order and to contact you about it. Card payments are processed "
+     "by Stripe; we never see or store your card details."),
 ]
+
+DESCRIPTION = (
+    "Soft, breathable and kind to delicate skin, it only gets softer with every wash.\n\n"
+    "Sewn by hand in our family workshop. Add your baby's name in embroidery for a one-of-a-kind gift."
+)
 
 
 class Command(BaseCommand):
@@ -62,7 +67,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, force=False, **options):
         if Product.objects.exists() and not force:
-            self.stdout.write(self.style.WARNING("Products already exist — use --force to add demo data anyway."))
+            self.stdout.write(self.style.WARNING("Products already exist; use --force to add demo data anyway."))
             return
         for order, (cat_name, cat_desc, products) in enumerate(CATALOG):
             category, _ = Category.objects.get_or_create(name=cat_name, defaults={"description": cat_desc,
@@ -71,10 +76,9 @@ class Command(BaseCommand):
                 product = Product.objects.create(
                     category=category, name=name, gender=gender, price=Decimal(price), is_new=is_new,
                     composition=composition,
-                    short_description="Шьём вручную в нашей мастерской. Можно добавить вышивку имени.",
-                    description="Мягкий, дышащий и приятный к коже комплект, который становится только лучше "
-                                "после каждой стирки.\n\nПодходит для чувствительной кожи малышей.",
-                    care="Деликатная стирка при 30 °C, не отбеливать, сушить в расправленном виде.",
+                    short_description="Handmade in our workshop. Name embroidery available.",
+                    description=DESCRIPTION,
+                    care="Gentle machine wash at 85 °F. Do not bleach. Lay flat to dry.",
                 )
                 for i, (vname, vprice) in enumerate(variants):
                     ProductVariant.objects.create(product=product, name=vname, order=i,
@@ -83,7 +87,7 @@ class Command(BaseCommand):
             Page.objects.get_or_create(slug=slug, defaults={"title": title, "content": content, "order": i})
         site = SiteSettings.load()
         if not site.email:
-            site.email = "hello@example.com"
+            site.email = "hello@milangel.us"
             site.instagram = "https://instagram.com/"
             site.save()
         self.stdout.write(self.style.SUCCESS(f"Demo data created: {Product.objects.count()} products."))

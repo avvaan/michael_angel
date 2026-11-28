@@ -30,7 +30,7 @@ def cart_add(request, product_id):
     product = get_object_or_404(Product.objects.active(), pk=product_id)
     cart = Cart(request)
     if not product.is_available:
-        messages.error(request, "Этого товара сейчас нет в наличии.")
+        messages.error(request, "Sorry, this item is out of stock.")
         return redirect(product)
 
     variants = product.active_variants()
@@ -41,14 +41,14 @@ def cart_add(request, product_id):
             if variant_id else None
         if variant is None:
             if _wants_json(request):
-                return JsonResponse({"ok": False, "error": "Выберите вариант"}, status=400)
-            messages.error(request, "Выберите размер или вариант.")
+                return JsonResponse({"ok": False, "error": "Please choose an option"}, status=400)
+            messages.error(request, "Please choose a size or option.")
             return redirect(product)
 
     cart.add(product, variant, max(1, _qty(request)))
     if _wants_json(request):
         return JsonResponse({"ok": True, "count": cart.count})
-    messages.success(request, f"«{product.name}» добавлен в корзину.")
+    messages.success(request, f"{product.name} was added to your cart.")
     next_url = request.POST.get("next")
     if next_url and url_has_allowed_host_and_scheme(next_url, {request.get_host()}, request.is_secure()):
         return redirect(next_url)

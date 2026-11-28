@@ -1,20 +1,21 @@
 {% extends "base.html" %}
 {% load shop %}
-{% block title %}Заказ №{{ order.number }}{% endblock %}
+{% block title %}Order #{{ order.number }}{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
 {% block content %}
 <section class="section section--first">
   <div class="wrap narrow">
     {% if order.is_paid %}
-      <p class="eyebrow">Оплата прошла</p>
-      <h1 class="h1">Спасибо! Заказ №{{ order.number }} оплачен</h1>
-      <p class="lead">Мы отправили подтверждение на {{ order.email }} и напишем, когда заказ будет в пути.</p>
+      <p class="eyebrow">Payment received</p>
+      <h1 class="h1">Thank you! Order #{{ order.number }} is paid</h1>
+      <p class="lead">We sent a confirmation to {{ order.email }} and will email you again when your order ships.</p>
     {% elif order.status == "cancelled" %}
-      <h1 class="h1">Заказ №{{ order.number }} отменён</h1>
-      <p class="lead">Если это ошибка — напишите нам, и мы всё поправим.</p>
+      <h1 class="h1">Order #{{ order.number }} was cancelled</h1>
+      <p class="lead">If this is a mistake, message us and we will sort it out.</p>
     {% else %}
-      <p class="eyebrow">Ожидаем подтверждение оплаты</p>
-      <h1 class="h1">Заказ №{{ order.number }} принят</h1>
-      <p class="lead">Как только Stripe подтвердит оплату, мы пришлём письмо на {{ order.email }}. Обычно это занимает несколько секунд — можно обновить страницу.</p>
+      <p class="eyebrow">Waiting for payment confirmation</p>
+      <h1 class="h1">Order #{{ order.number }} received</h1>
+      <p class="lead">As soon as Stripe confirms the payment we will email {{ order.email }}. It usually takes a few seconds, so feel free to refresh this page.</p>
     {% endif %}
 
     <div class="summary summary--flat">
@@ -23,10 +24,10 @@
           <li><span>{{ item.product_name }}{% if item.variant_name %} · {{ item.variant_name }}{% endif %} × {{ item.quantity }}</span><span>{{ item.total|money:order.currency }}</span></li>
         {% endfor %}
       </ul>
-      <p class="summary__row summary__total"><span>Итого</span><span>{{ order.total|money:order.currency }}</span></p>
-      <p class="muted small">Доставка: {{ order.full_name }}, {{ order.shipping_address }}</p>
+      <p class="summary__row summary__total"><span>Total</span><span>{{ order.total|money:order.currency }}</span></p>
+      <p class="muted small">Ship to: {{ order.full_name }}, {{ order.shipping_address }}</p>
     </div>
-    <a class="btn btn--ghost" href="{% url 'catalog:list' %}">Вернуться в каталог</a>
+    <a class="btn btn--ghost" href="{% url 'catalog:list' %}">Back to the shop</a>
   </div>
 </section>
 {% endblock %}

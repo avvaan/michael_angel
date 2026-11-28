@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block content %}
+<section class="section section--first">
+  <div class="wrap narrow empty">
+    <p class="eyebrow">404</p>
+    <h1 class="h1">We could not find that page</h1>
+    <p class="lead" style="margin-inline:auto">It may have moved or sold out. Try the shop or search for what you need.</p>
+    <a class="btn" href="{% url 'catalog:list' %}">Go to the shop</a>
+  </div>
+</section>
+{% endblock %}

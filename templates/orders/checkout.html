@@ -1,16 +1,17 @@
 {% extends "base.html" %}
 {% load shop %}
-{% block title %}Оформление заказа{% endblock %}
+{% block title %}Checkout{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
 {% block content %}
 <section class="section section--first">
   <div class="wrap">
-    <h1 class="h1">Оформление заказа</h1>
+    <h1 class="h1">Checkout</h1>
     <div class="checkout">
       <form method="post" class="form" novalidate>
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="toast toast--error">{{ form.non_field_errors }}</div>{% endif %}
         <fieldset class="form__group">
-          <legend>Контакты</legend>
+          <legend>Contact</legend>
           <div class="form__grid">
             {% include "includes/field.html" with field=form.first_name %}
             {% include "includes/field.html" with field=form.last_name %}
@@ -19,7 +20,7 @@
           </div>
         </fieldset>
         <fieldset class="form__group">
-          <legend>Доставка по США</legend>
+          <legend>Shipping address</legend>
           <div class="form__grid">
             {% include "includes/field.html" with field=form.address wide=True %}
             {% include "includes/field.html" with field=form.address2 wide=True %}
@@ -35,19 +36,19 @@
           <label>{{ form.agree }} <span>{{ form.agree.label }}</span></label>
           {% for e in form.agree.errors %}<p class="field__error">{{ e }}</p>{% endfor %}
         </div>
-        <button class="btn btn--wide" type="submit">Перейти к оплате · {{ cart.total|money }}</button>
-        <p class="muted small">Вы перейдёте на защищённую страницу Stripe. Оплата картой Visa / Mastercard, Apple Pay или Google Pay. Мы не видим и не храним данные карты.</p>
+        <button class="btn btn--wide" type="submit">Continue to payment · {{ cart.total|money }}</button>
+        <p class="muted small">You will be taken to a secure Stripe page to pay by card, Apple Pay or Google Pay. We never see or store your card details.</p>
       </form>
 
       <aside class="summary">
-        <p class="summary__title">Ваш заказ</p>
+        <p class="summary__title">Order summary</p>
         <ul class="summary__lines">
           {% for line in lines %}
             <li><span>{{ line.product.name }}{% if line.variant_name %} · {{ line.variant_name }}{% endif %} × {{ line.quantity }}</span><span>{{ line.total|money }}</span></li>
           {% endfor %}
         </ul>
-        <p class="summary__row summary__total"><span>Итого</span><span>{{ cart.total|money }}</span></p>
-        <a class="link-arrow" href="{% url 'cart:detail' %}">Изменить корзину</a>
+        <p class="summary__row summary__total"><span>Total</span><span>{{ cart.total|money }}</span></p>
+        <a class="link-arrow" href="{% url 'cart:detail' %}">Edit cart</a>
       </aside>
     </div>
   </div>

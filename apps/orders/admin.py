@@ -26,7 +26,7 @@ class OrderAdmin(admin.ModelAdmin):
                        "created_at"]
     fieldsets = [
         (None, {"fields": ["status", "total", "currency", "paid_at", "created_at"]}),
-        ("Покупатель", {"fields": ["first_name", "last_name", "email", "phone"]}),
-        ("Доставка", {"fields": ["address", "address2", "city", "state", "postal_code", "comment"]}),
+        ("Customer", {"fields": ["first_name", "last_name", "email", "phone"]}),
+        ("Shipping", {"fields": ["address", "address2", "city", "state", "postal_code", "comment"]}),
         ("Stripe", {"classes": ["collapse"], "fields": ["stripe_session_id", "stripe_payment_intent", "token"]}),
     ]

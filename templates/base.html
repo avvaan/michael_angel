@@ -1,11 +1,37 @@
-{% load static %}<!doctype html>
-<html lang="ru">
+{% load static seo %}<!doctype html>
+<html lang="en-US">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Детское постельное бельё и пледы ручной работы{% endblock %} — Michael Angel</title>
-  <meta name="description" content="{% block meta_description %}{{ site.hero_subtitle }}{% endblock %}">
+  {% firstof seo_title site.seo_title as page_title %}{% firstof seo_description site.seo_description as page_description %}
+  <title>{% block title %}{{ page_title }}{% endblock %} | {{ shop_name }}</title>
+  <meta name="description" content="{% block meta_description %}{{ page_description }}{% endblock %}">
+  <meta name="robots" content="{% block robots %}{% if noindex %}noindex, follow{% else %}index, follow, max-image-preview:large{% endif %}{% endblock %}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta name="theme-color" content="#23303b">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'img/favicon-32.png' %}" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'site.webmanifest' %}">
+
+  <meta property="og:site_name" content="{{ shop_name }}">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_description }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:image" content="{{ share_image }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page_title }}">
+  <meta name="twitter:description" content="{{ page_description }}">
+  <meta name="twitter:image" content="{{ share_image }}">
+  {% if site.google_site_verification %}<meta name="google-site-verification" content="{{ site.google_site_verification }}">{% endif %}
+  {% if site.bing_site_verification %}<meta name="msvalidate.01" content="{{ site.bing_site_verification }}">{% endif %}
+  {% jsonld jsonld %}
+  {% if site.ga4_measurement_id and not debug %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.ga4_measurement_id|urlencode }}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","{{ site.ga4_measurement_id|escapejs }}");</script>
+  {% endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
@@ -13,39 +39,39 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <a class="skip" href="#main">Перейти к содержимому</a>
+  <a class="skip" href="#main">Skip to content</a>
 
   <header class="header">
     <div class="wrap header__row">
-      <button class="icon-btn header__burger" type="button" aria-label="Меню" aria-expanded="false" data-menu-toggle>
+      <button class="icon-btn header__burger" type="button" aria-label="Menu" aria-expanded="false" data-menu-toggle>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
 
-      <a class="logo" href="{% url 'pages:home' %}" aria-label="Michael Angel — на главную">
+      <a class="logo" href="{% url 'pages:home' %}" aria-label="{{ shop_name }} home">
         <svg class="logo__mark" viewBox="0 0 40 28" aria-hidden="true">
           <path d="M20 22c-3-6-9-9-17-8 3 6 9 9 17 8Zm0 0c3-6 9-9 17-8-3 6-9 9-17 8Z"/>
           <ellipse cx="20" cy="5" rx="6" ry="2.2"/>
         </svg>
-        <span class="logo__text">Michael Angel</span>
+        <span class="logo__text">{{ shop_name }}</span>
       </a>
 
       <nav class="nav" data-menu>
-        <a href="{% url 'catalog:list' %}" class="nav__link{% if request.resolver_match.url_name == 'list' %} is-active{% endif %}">Весь каталог</a>
+        <a href="{% url 'catalog:list' %}" class="nav__link{% if request.resolver_match.url_name == 'list' %} is-active{% endif %}">Shop all</a>
         {% for c in nav_categories %}
           <a href="{{ c.get_absolute_url }}" class="nav__link{% if category and category.pk == c.pk %} is-active{% endif %}">{{ c.name }}</a>
         {% endfor %}
-        <a href="{% url 'pages:about' %}" class="nav__link nav__link--muted">О нас</a>
+        <a href="{% url 'pages:about' %}" class="nav__link nav__link--muted">About</a>
       </nav>
 
       <div class="header__tools">
         <form class="search" action="{% url 'catalog:list' %}" method="get" role="search">
-          <label class="visually-hidden" for="search-q">Поиск по сайту</label>
-          <input id="search-q" type="search" name="q" placeholder="Поиск" value="{{ query|default:'' }}">
-          <button class="icon-btn" type="submit" aria-label="Искать">
+          <label class="visually-hidden" for="search-q">Search the shop</label>
+          <input id="search-q" type="search" name="q" placeholder="Search" value="{{ query|default:'' }}">
+          <button class="icon-btn" type="submit" aria-label="Search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
           </button>
         </form>
-        <a class="icon-btn cart-link" href="{% url 'cart:detail' %}" aria-label="Корзина, товаров: {{ cart_count }}">
+        <a class="icon-btn cart-link" href="{% url 'cart:detail' %}" aria-label="Cart, {{ cart_count }} item{{ cart_count|pluralize }}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
           <span class="cart-link__count" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
         </a>
@@ -64,8 +90,8 @@
   <footer class="footer">
     <div class="wrap footer__grid">
       <div class="footer__brand">
-        <p class="footer__logo">Michael Angel</p>
-        <p class="muted">Детский текстиль ручной работы: постельное бельё, вязаные пледы, подушки и всё для таинства крещения.</p>
+        <p class="footer__logo">{{ shop_name }}</p>
+        <p class="muted">Handmade textiles for little ones: crib bedding, knitted blankets, pillows and everything for a baptism.</p>
         {% if site.socials %}
           <ul class="socials">
             {% for key, label, url in site.socials %}
@@ -76,16 +102,16 @@
       </div>
 
       <div>
-        <p class="footer__title">Каталог</p>
+        <p class="footer__title">Shop</p>
         <ul class="footer__list">
           {% for c in nav_categories %}<li><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></li>{% endfor %}
         </ul>
       </div>
 
       <div>
-        <p class="footer__title">Покупателям</p>
+        <p class="footer__title">Help</p>
         <ul class="footer__list">
-          <li><a href="{% url 'pages:about' %}">О нас и контакты</a></li>
+          <li><a href="{% url 'pages:about' %}">About & contact</a></li>
           {% for p in footer_pages %}<li><a href="{{ p.get_absolute_url }}">{{ p.title }}</a></li>{% endfor %}
         </ul>
         {% if site.phone or site.email %}
@@ -97,19 +123,19 @@
       </div>
 
       <div class="footer__subscribe">
-        <p class="footer__title">Новинки на почту</p>
-        <p class="muted">Раз в месяц — новые коллекции и закрытые предпродажи. Без спама.</p>
+        <p class="footer__title">New arrivals by email</p>
+        <p class="muted">Once a month: new collections and early access to pre-orders. No spam.</p>
         <form class="subscribe" action="{% url 'pages:subscribe' %}" method="post">
           {% csrf_token %}
           <label class="visually-hidden" for="sub-email">Email</label>
-          <input id="sub-email" type="email" name="email" placeholder="Ваш email" required autocomplete="email">
-          <button class="btn btn--small" type="submit">Подписаться</button>
+          <input id="sub-email" type="email" name="email" placeholder="Your email" required autocomplete="email">
+          <button class="btn btn--small" type="submit">Subscribe</button>
         </form>
       </div>
     </div>
     <div class="wrap footer__bottom">
-      <span>© {% now "Y" %} Michael Angel</span>
-      <span class="pay-badges" aria-label="Способы оплаты">Visa · Mastercard · Apple Pay · Google Pay</span>
+      <span>© {% now "Y" %} {{ shop_name }}</span>
+      <span class="pay-badges" aria-label="Payment methods">Visa · Mastercard · American Express · Apple Pay · Google Pay</span>
     </div>
   </footer>
 

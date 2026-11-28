@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% load shop %}
-{% block title %}Корзина{% endblock %}
+{% block title %}Your cart{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
 {% block content %}
 <section class="section section--first">
   <div class="wrap">
-    <h1 class="h1">Корзина</h1>
+    <h1 class="h1">Your cart</h1>
     {% if lines %}
       <div class="cart">
         <ul class="cart__lines">
@@ -16,22 +17,22 @@
               <div class="line__info">
                 <a class="line__title" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
                 {% if line.variant_name %}<p class="muted">{{ line.variant_name }}</p>{% endif %}
-                <p class="muted">{{ line.unit_price|money }} за шт.</p>
+                <p class="muted">{{ line.unit_price|money }} each</p>
               </div>
               <form class="line__qty" action="{% url 'cart:update' line.key %}" method="post" data-autosubmit>
                 {% csrf_token %}
                 <label class="qty qty--small">
-                  <span class="visually-hidden">Количество</span>
-                  <button type="button" data-qty="-1" aria-label="Меньше">−</button>
+                  <span class="visually-hidden">Quantity</span>
+                  <button type="button" data-qty="-1" aria-label="Decrease">−</button>
                   <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="20" inputmode="numeric">
-                  <button type="button" data-qty="1" aria-label="Больше">+</button>
+                  <button type="button" data-qty="1" aria-label="Increase">+</button>
                 </label>
-                <noscript><button class="btn btn--small btn--ghost" type="submit">Обновить</button></noscript>
+                <noscript><button class="btn btn--small btn--ghost" type="submit">Update</button></noscript>
               </form>
               <p class="line__total">{{ line.total|money }}</p>
               <form action="{% url 'cart:remove' line.key %}" method="post">
                 {% csrf_token %}
-                <button class="icon-btn line__remove" type="submit" aria-label="Удалить {{ line.product.name }}">
+                <button class="icon-btn line__remove" type="submit" aria-label="Remove {{ line.product.name }}">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
               </form>
@@ -39,18 +40,18 @@
           {% endfor %}
         </ul>
         <aside class="summary">
-          <p class="summary__row"><span>Товары</span><span>{{ cart.total|money }}</span></p>
-          <p class="summary__row muted"><span>Доставка</span><span>рассчитаем после заказа</span></p>
-          <p class="summary__row summary__total"><span>Итого</span><span>{{ cart.total|money }}</span></p>
-          <a class="btn btn--wide" href="{% url 'orders:checkout' %}">Оформить заказ</a>
-          <a class="link-arrow summary__continue" href="{% url 'catalog:list' %}">Продолжить покупки</a>
+          <p class="summary__row"><span>Subtotal</span><span>{{ cart.total|money }}</span></p>
+          <p class="summary__row muted"><span>Shipping</span><span>confirmed after checkout</span></p>
+          <p class="summary__row summary__total"><span>Total</span><span>{{ cart.total|money }}</span></p>
+          <a class="btn btn--wide" href="{% url 'orders:checkout' %}">Checkout</a>
+          <a class="link-arrow summary__continue" href="{% url 'catalog:list' %}">Continue shopping</a>
         </aside>
       </div>
     {% else %}
       <div class="empty">
-        <p class="h3">В корзине пока пусто</p>
-        <p class="muted">Загляните в каталог — там много мягкого и уютного.</p>
-        <a class="btn" href="{% url 'catalog:list' %}">В каталог</a>
+        <p class="h3">Your cart is empty</p>
+        <p class="muted">Take a look around the shop, there is plenty of soft and cozy in there.</p>
+        <a class="btn" href="{% url 'catalog:list' %}">Shop now</a>
       </div>
     {% endif %}
   </div>

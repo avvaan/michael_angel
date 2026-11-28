@@ -1,9 +1,9 @@
 {% load shop %}
 <article class="card">
   <a class="card__media" href="{{ product.get_absolute_url }}" tabindex="-1" aria-hidden="true">
-    {% include "includes/picture.html" with image=product.main_image label=product.category.name ratio="portrait" %}
+    {% include "includes/picture.html" with image=product.main_image label=product.name ratio="portrait" %}
     <span class="card__tags">
-      {% if product.is_new %}<span class="tag tag--new">Новинка</span>{% endif %}
+      {% if product.is_new %}<span class="tag tag--new">New</span>{% endif %}
       {% if product.discount_percent %}<span class="tag tag--sale">−{{ product.discount_percent }}%</span>{% endif %}
     </span>
   </a>
@@ -11,10 +11,10 @@
     <p class="card__meta"><span class="dot dot--{{ product.gender }}"></span>{{ product.get_gender_display }}</p>
     <h3 class="card__title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
     <p class="price">
-      {% if product.has_price_range %}<span class="price__from">от</span>{% endif %}
+      {% if product.has_price_range %}<span class="price__from">from</span>{% endif %}
       {{ product.sort_price|default:product.price|money }}
       {% if product.old_price and not product.has_price_range %}<s class="price__old">{{ product.old_price|money }}</s>{% endif %}
     </p>
-    {% if not product.is_available %}<p class="card__soldout">Нет в наличии</p>{% endif %}
+    {% if not product.is_available %}<p class="card__soldout">Out of stock</p>{% endif %}
   </div>
 </article>
